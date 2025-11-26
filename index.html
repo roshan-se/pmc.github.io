@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Cleaning Quote Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M 100 0 L 0 0 0 100" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.3), 
+                        0 0 0 1px rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 50px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 12px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 1.15rem;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        .form-section {
+            padding: 50px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e3c72;
+            margin-bottom: 25px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #e8eef7;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 28px;
+            background: linear-gradient(135deg, #1e3c72, #7e22ce);
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 0.95rem;
+            letter-spacing: -0.2px;
+        }
+
+        label .required {
+            color: #e53e3e;
+            margin-left: 3px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+            background: white;
+            color: #2d3748;
+        }
+
+        input:hover, select:hover, textarea:hover {
+            border-color: #cbd5e0;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+            transform: translateY(-1px);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .logo-upload-section {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            padding: 30px;
+            border-radius: 16px;
+            border: 2px dashed #cbd5e0;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-upload-section:hover {
+            border-color: #2a5298;
+            background: linear-gradient(135deg, #edf2f7 0%, #e2e8f0 100%);
+        }
+
+        .logo-preview {
+            max-width: 200px;
+            max-height: 120px;
+            margin: 20px auto;
+            display: none;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(42, 82, 152, 0.3);
+        }
+
+        #logoInput {
+            display: none;
+        }
+
+        /* Services Section */
+        .services-container {
+            background: #fafbfc;
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .service-item {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .service-item:hover {
+            border-color: #cbd5e0;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+        }
+
+        .service-row {
+            display: grid;
+            grid-template-columns: 3fr 1fr 1.2fr 1.2fr auto;
+            gap: 16px;
+            align-items: end;
+        }
+
+        .service-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .remove-service {
+            background: linear-gradient(135deg, #fc8181 0%, #e53e3e 100%);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.3rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-service:hover {
+            transform: scale(1.1) rotate(90deg);
+            box-shadow: 0 4px 12px rgba(229, 62, 62, 0.4);
+        }
+
+        .add-service-btn {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .add-service-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(72, 187, 120, 0.3);
+        }
+
+        /* Total Section */
+        .total-section {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            padding: 35px;
+            border-radius: 16px;
+            margin-top: 40px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            font-size: 1.1rem;
+            color: #2d3748;
+        }
+
+        .total-row span:first-child {
+            font-weight: 500;
+        }
+
+        .total-row span:last-child {
+            font-weight: 700;
+            font-family: 'Monaco', 'Courier New', monospace;
+        }
+
+        .total-row.subtotal {
+            padding-bottom: 18px;
+            border-bottom: 2px solid #cbd5e0;
+        }
+
+        .total-row.tax {
+            color: #4a5568;
+            font-size: 1rem;
+        }
+
+        .total-row.discount {
+            color: #38a169;
+            font-size: 1rem;
+        }
+
+        .total-row.final {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1e3c72, #7e22ce);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            padding-top: 18px;
+            border-top: 3px solid #1e3c72;
+            margin-top: 10px;
+        }
+
+        /* Discount Section */
+        .discount-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        /* Button Group */
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 40px;
+        }
+
+        .btn {
+            padding: 16px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            letter-spacing: -0.3px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(30, 60, 114, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #718096 0%, #4a5568 100%);
+            color: white;
+        }
+
+        .btn-preview {
+            background: linear-gradient(135deg, #7e22ce 0%, #6b21a8 100%);
+            color: white;
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .service-item {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .form-section {
+                padding: 30px 20px;
+            }
+
+            .header {
+                padding: 40px 20px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .service-row {
+                grid-template-columns: 1fr;
+            }
+
+            .remove-service {
+                width: 100%;
+                height: 44px;
+                border-radius: 8px;
+            }
+
+            .discount-section {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+
+            .row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Custom Checkbox/Radio Styles */
+        input[type="checkbox"],
+        input[type="radio"] {
+            width: auto;
+            margin-right: 8px;
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+            color: #718096;
+            margin-left: 5px;
+        }
+
+        .tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2d3748;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            white-space: nowrap;
+            font-size: 0.85rem;
+            z-index: 1000;
+        }
+
+        /* Success Message */
+        .success-message {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            margin-top: 20px;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .success-message.show {
+            display: flex;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1>🧹 Professional Quote Generator</h1>
+                <p>Create stunning, professional quotes in minutes</p>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <form id="quoteForm">
+                <!-- Business Information -->
+                <h2 class="section-title">Business Information</h2>
+                
+                <!-- Logo Upload -->
+                <div class="logo-upload-section">
+                    <h3 style="margin-bottom: 12px; color: #2d3748; font-size: 1.1rem;">Company Logo</h3>
+                    <p style="color: #718096; font-size: 0.9rem; margin-bottom: 20px;">Upload your logo for professional branding (PNG, JPG - Max 2MB)</p>
+                    <img id="logoPreview" class="logo-preview" alt="Logo Preview">
+                    <div>
+                        <button type="button" class="upload-btn" onclick="document.getElementById('logoInput').click()">
+                            <span>📁</span> Choose Logo
+                        </button>
+                        <input type="file" id="logoInput" accept="image/png,image/jpeg,image/jpg" onchange="handleLogoUpload(event)">
+                    </div>
+                    <p id="logoFileName" style="margin-top: 15px; color: #4a5568; font-size: 0.85rem;"></p>
+                </div>
+
+                <div class="row" style="margin-top: 30px;">
+                    <div class="form-group">
+                        <label for="businessName">Business Name <span class="required">*</span></label>
+                        <input type="text" id="businessName" required placeholder="Your Cleaning Company Pty Ltd">
+                    </div>
+                    <div class="form-group">
+                        <label for="abn">ABN (Australian Business Number) <span class="required">*</span></label>
+                        <input type="text" id="abn" required placeholder="12 345 678 901" maxlength="14">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label for="businessPhone">Phone Number <span class="required">*</span></label>
+                        <input type="tel" id="businessPhone" required placeholder="(08) 1234 5678">
+                    </div>
+                    <div class="form-group">
+                        <label for="businessEmail">Email Address</label>
+                        <input type="email" id="businessEmail" placeholder="contact@cleaningco.com.au">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label for="businessAddress">Business Address</label>
+                        <input type="text" id="businessAddress" placeholder="123 Business St, Perth WA 6000">
+                    </div>
+                    <div class="form-group">
+                        <label for="businessWebsite">Website</label>
+                        <input type="text" id="businessWebsite" placeholder="www.cleaningco.com.au">
+                    </div>
+                </div>
+
+                <!-- Client Information -->
+                <h2 class="section-title" style="margin-top: 50px;">Client Information</h2>
+                
+                <div class="row">
+                    <div class="form-group">
+                        <label for="clientName">Client Name <span class="required">*</span></label>
+                        <input type="text" id="clientName" required placeholder="John Smith">
+                    </div>
+                    <div class="form-group">
+                        <label for="clientEmail">Client Email</label>
+                        <input type="email" id="clientEmail" placeholder="john@example.com">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label for="clientPhone">Client Phone</label>
+                        <input type="tel" id="clientPhone" placeholder="0412 345 678">
+                    </div>
+                    <div class="form-group">
+                        <label for="propertyType">Property Type</label>
+                        <select id="propertyType">
+                            <option value="Residential">Residential</option>
+                            <option value="Commercial">Commercial</option>
+                            <option value="Office">Office</option>
+                            <option value="Apartment">Apartment</option>
+                            <option value="Retail">Retail</option>
+                            <option value="Industrial">Industrial</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="serviceAddress">Service Address <span class="required">*</span></label>
+                    <input type="text" id="serviceAddress" required placeholder="456 Client Ave, Perth WA 6000">
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label for="quoteDate">Quote Date <span class="required">*</span></label>
+                        <input type="date" id="quoteDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="validUntil">Valid Until</label>
+                        <input type="date" id="validUntil">
+                    </div>
+                </div>
+
+                <!-- Services Section -->
+                <h2 class="section-title" style="margin-top: 50px;">Services & Pricing</h2>
+                
+                <div class="services-container">
+                    <div id="servicesContainer">
+                        <!-- Services will be added dynamically -->
+                    </div>
+                    <button type="button" class="add-service-btn" onclick="addService()">
+                        <span style="font-size: 1.2rem;">+</span> Add Service
+                    </button>
+                </div>
+
+                <!-- Additional Options -->
+                <div class="row" style="margin-top: 30px;">
+                    <div class="form-group">
+                        <label for="taxRate">Tax Rate (%) <span class="tooltip" data-tooltip="GST or applicable tax">ⓘ</span></label>
+                        <input type="number" id="taxRate" value="10" min="0" max="100" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="discountPercent">Discount (%)</label>
+                        <input type="number" id="discountPercent" value="0" min="0" max="100" step="0.1">
+                    </div>
+                </div>
+
+                <!-- Notes & Terms -->
+                <div class="form-group" style="margin-top: 30px;">
+                    <label for="notes">Additional Notes & Terms</label>
+                    <textarea id="notes" placeholder="Enter any special instructions, terms & conditions, payment terms, etc."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="paymentTerms">Payment Terms</label>
+                    <input type="text" id="paymentTerms" placeholder="e.g., Payment due within 7 days">
+                </div>
+
+                <div class="form-group">
+                    <label for="bankDetails">Bank Details (Optional)</label>
+                    <textarea id="bankDetails" placeholder="Bank Name: Commonwealth Bank&#10;Account Name: Your Cleaning Company Pty Ltd&#10;BSB: 123-456&#10;Account Number: 12345678" style="min-height: 80px;"></textarea>
+                </div>
+
+                <!-- Total Section -->
+                <div class="total-section">
+                    <div class="total-row subtotal">
+                        <span>Subtotal:</span>
+                        <span id="subtotal">$0.00</span>
+                    </div>
+                    <div class="total-row discount" id="discountRow" style="display: none;">
+                        <span>Discount (<span id="discountPercentDisplay">0</span>%):</span>
+                        <span id="discount">-$0.00</span>
+                    </div>
+                    <div class="total-row tax">
+                        <span>Tax (<span id="taxRateDisplay">10</span>% GST):</span>
+                        <span id="tax">$0.00</span>
+                    </div>
+                    <div class="total-row final">
+                        <span>TOTAL:</span>
+                        <span id="total">$0.00</span>
+                    </div>
+                </div>
+
+                <!-- Success Message -->
+                <div class="success-message" id="successMessage">
+                    <span style="font-size: 1.5rem;">✓</span>
+                    <span>Quote generated successfully!</span>
+                </div>
+
+                <!-- Buttons -->
+                <div class="button-group">
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                        🔄 Reset Form
+                    </button>
+                    <button type="button" class="btn btn-preview" onclick="previewQuote()">
+                        👁️ Preview
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="generatePDF()">
+                        📄 Generate PDF Quote
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let logoDataUrl = null;
+        let serviceCounter = 0;
+
+        // Set default dates
+        document.getElementById('quoteDate').valueAsDate = new Date();
+        const validUntilDate = new Date();
+        validUntilDate.setDate(validUntilDate.getDate() + 30);
+        document.getElementById('validUntil').valueAsDate = validUntilDate;
+
+        // Add initial service
+        addService();
+
+        // Handle logo upload
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                if (file.size > 2 * 1024 * 1024) {
+                    alert('File size must be less than 2MB');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    logoDataUrl = e.target.result;
+                    const preview = document.getElementById('logoPreview');
+                    preview.src = logoDataUrl;
+                    preview.style.display = 'block';
+                    document.getElementById('logoFileName').textContent = `✓ ${file.name}`;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Format ABN input
+        document.getElementById('abn').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s/g, '');
+            if (value.length > 11) value = value.slice(0, 11);
+            
+            let formatted = '';
+            for (let i = 0; i < value.length; i++) {
+                if (i === 2 || i === 5 || i === 8) formatted += ' ';
+                formatted += value[i];
+            }
+            e.target.value = formatted;
+        });
+
+        // Add service
+        function addService() {
+            serviceCounter++;
+            const container = document.getElementById('servicesContainer');
+            const serviceDiv = document.createElement('div');
+            serviceDiv.className = 'service-item';
+            serviceDiv.innerHTML = `
+                <div class="service-row">
+                    <div>
+                        <label class="service-label">Description</label>
+                        <input type="text" class="service-description" placeholder="e.g., Deep cleaning, Window washing" required>
+                    </div>
+                    <div>
+                        <label class="service-label">Qty</label>
+                        <input type="number" class="service-quantity" value="1" min="1" step="1" required>
+                    </div>
+                    <div>
+                        <label class="service-label">Unit</label>
+                        <select class="service-unit">
+                            <option value="Service">Service</option>
+                            <option value="Hour">Hour</option>
+                            <option value="Day">Day</option>
+                            <option value="Room">Room</option>
+                            <option value="SqM">SqM</option>
+                            <option value="Item">Item</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="service-label">Price ($)</label>
+                        <input type="number" class="service-price" value="0" min="0" step="0.01" required>
+                    </div>
+                    <div>
+                        <label class="service-label" style="opacity: 0;">Remove</label>
+                        <button type="button" class="remove-service" onclick="removeService(this)" title="Remove service">×</button>
+                    </div>
+                </div>
+            `;
+            container.appendChild(serviceDiv);
+            calculateTotals();
+        }
+
+        // Remove service
+        function removeService(button) {
+            const serviceItem = button.closest('.service-item');
+            const container = document.getElementById('servicesContainer');
+            
+            if (container.children.length > 1) {
+                serviceItem.remove();
+                calculateTotals();
+            } else {
+                alert('You must have at least one service item.');
+            }
+        }
+
+        // Calculate totals
+        function calculateTotals() {
+            let subtotal = 0;
+            const serviceItems = document.querySelectorAll('.service-item');
+            
+            serviceItems.forEach(item => {
+                const quantity = parseFloat(item.querySelector('.service-quantity').value) || 0;
+                const price = parseFloat(item.querySelector('.service-price').value) || 0;
+                subtotal += quantity * price;
+            });
+
+            const discountPercent = parseFloat(document.getElementById('discountPercent').value) || 0;
+            const taxRate = parseFloat(document.getElementById('taxRate').value) || 0;
+
+            const discountAmount = subtotal * (discountPercent / 100);
+            const afterDiscount = subtotal - discountAmount;
+            const taxAmount = afterDiscount * (taxRate / 100);
+            const total = afterDiscount + taxAmount;
+
+            document.getElementById('subtotal').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('discount').textContent = `-$${discountAmount.toFixed(2)}`;
+            document.getElementById('tax').textContent = `$${taxAmount.toFixed(2)}`;
+            document.getElementById('total').textContent = `$${total.toFixed(2)}`;
+            
+            document.getElementById('discountPercentDisplay').textContent = discountPercent.toFixed(1);
+            document.getElementById('taxRateDisplay').textContent = taxRate.toFixed(1);
+
+            // Show/hide discount row
+            document.getElementById('discountRow').style.display = discountPercent > 0 ? 'flex' : 'none';
+        }
+
+        // Event listeners
+        document.addEventListener('input', function(e) {
+            if (e.target.matches('.service-quantity, .service-price, #taxRate, #discountPercent')) {
+                calculateTotals();
+            }
+        });
+
+        // Reset form
+        function resetForm() {
+            if (confirm('Are you sure you want to reset the form? All data will be lost.')) {
+                document.getElementById('quoteForm').reset();
+                document.getElementById('logoPreview').style.display = 'none';
+                document.getElementById('logoFileName').textContent = '';
+                logoDataUrl = null;
+                
+                const container = document.getElementById('servicesContainer');
+                container.innerHTML = '';
+                addService();
+                
+                document.getElementById('quoteDate').valueAsDate = new Date();
+                const validUntilDate = new Date();
+                validUntilDate.setDate(validUntilDate.getDate() + 30);
+                document.getElementById('validUntil').valueAsDate = validUntilDate;
+                
+                calculateTotals();
+            }
+        }
+
+        // Preview quote (console log for now)
+        function previewQuote() {
+            const data = collectFormData();
+            console.log('Quote Preview:', data);
+            alert('Preview feature - Check console for data. PDF will be generated with similar formatting.');
+        }
+
+        // Collect form data
+        function collectFormData() {
+            const services = [];
+            document.querySelectorAll('.service-item').forEach(item => {
+                const description = item.querySelector('.service-description').value;
+                const quantity = parseFloat(item.querySelector('.service-quantity').value) || 0;
+                const unit = item.querySelector('.service-unit').value;
+                const price = parseFloat(item.querySelector('.service-price').value) || 0;
+                
+                if (description) {
+                    services.push({ description, quantity, unit, price });
+                }
+            });
+
+            return {
+                business: {
+                    name: document.getElementById('businessName').value,
+                    abn: document.getElementById('abn').value,
+                    phone: document.getElementById('businessPhone').value,
+                    email: document.getElementById('businessEmail').value,
+                    address: document.getElementById('businessAddress').value,
+                    website: document.getElementById('businessWebsite').value,
+                    logo: logoDataUrl
+                },
+                client: {
+                    name: document.getElementById('clientName').value,
+                    email: document.getElementById('clientEmail').value,
+                    phone: document.getElementById('clientPhone').value,
+                    address: document.getElementById('serviceAddress').value,
+                    propertyType: document.getElementById('propertyType').value
+                },
+                quote: {
+                    date: document.getElementById('quoteDate').value,
+                    validUntil: document.getElementById('validUntil').value,
+                    number: 'Q-' + Date.now().toString().slice(-8)
+                },
+                services: services,
+                financials: {
+                    taxRate: parseFloat(document.getElementById('taxRate').value) || 0,
+                    discountPercent: parseFloat(document.getElementById('discountPercent').value) || 0
+                },
+                notes: document.getElementById('notes').value,
+                paymentTerms: document.getElementById('paymentTerms').value,
+                bankDetails: document.getElementById('bankDetails').value
+            };
+        }
+
+        // Generate PDF
+        function generatePDF() {
+            const data = collectFormData();
+            
+            // Validation
+            if (!data.business.name || !data.business.abn || !data.client.name || !data.client.address) {
+                alert('Please fill in all required fields (marked with *)');
+                return;
+            }
+
+            if (data.services.length === 0 || !data.services[0].description) {
+                alert('Please add at least one service');
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // Add watermark logo if available
+            if (logoDataUrl) {
+                try {
+                    // Create watermark in center of page
+                    const pageWidth = doc.internal.pageSize.getWidth();
+                    const pageHeight = doc.internal.pageSize.getHeight();
+                    const watermarkSize = 120;
+                    const watermarkX = (pageWidth - watermarkSize) / 2;
+                    const watermarkY = (pageHeight - watermarkSize) / 2;
+                    
+                    doc.saveGraphicsState();
+                    doc.setGState(new doc.GState({ opacity: 0.08 }));
+                    doc.addImage(logoDataUrl, 'PNG', watermarkX, watermarkY, watermarkSize, watermarkSize);
+                    doc.restoreGraphicsState();
+                } catch (e) {
+                    console.error('Error adding watermark:', e);
+                }
+            }
+
+            let yPos = 20;
+
+            // Header with color band
+            doc.setFillColor(30, 60, 114);
+            doc.rect(0, 0, 210, 50, 'F');
+
+            // Logo in header
+            if (logoDataUrl) {
+                try {
+                    doc.addImage(logoDataUrl, 'PNG', 15, 10, 40, 30);
+                } catch (e) {
+                    console.error('Error adding logo:', e);
+                }
+            }
+
+            // Business name
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(22);
+            doc.setFont(undefined, 'bold');
+            doc.text(data.business.name, logoDataUrl ? 60 : 15, 25);
+
+            // QUOTATION text
+            doc.setFontSize(16);
+            doc.text('QUOTATION', 195, 25, { align: 'right' });
+
+            // Quote number and date
+            doc.setFontSize(9);
+            doc.setFont(undefined, 'normal');
+            doc.text(`Quote #: ${data.quote.number}`, 195, 35, { align: 'right' });
+            doc.text(`Date: ${new Date(data.quote.date).toLocaleDateString('en-AU')}`, 195, 40, { align: 'right' });
+            if (data.quote.validUntil) {
+                doc.text(`Valid Until: ${new Date(data.quote.validUntil).toLocaleDateString('en-AU')}`, 195, 45, { align: 'right' });
+            }
+
+            yPos = 60;
+
+            // Business details section - BUSINESS NAME ABOVE ABN
+            doc.setTextColor(0, 0, 0);
+            doc.setFontSize(8);
+            doc.setFont(undefined, 'bold');
+            doc.text('FROM:', 15, yPos);
+            
+            doc.setFont(undefined, 'normal');
+            doc.setFontSize(10);
+            doc.setFont(undefined, 'bold');
+            doc.text(data.business.name, 15, yPos + 5);
+            
+            doc.setFont(undefined, 'normal');
+            doc.setFontSize(9);
+            if (data.business.abn) doc.text(`ABN: ${data.business.abn}`, 15, yPos + 10);
+            if (data.business.phone) doc.text(`Phone: ${data.business.phone}`, 15, yPos + 15);
+            if (data.business.email) doc.text(`Email: ${data.business.email}`, 15, yPos + 20);
+            if (data.business.address) doc.text(`Address: ${data.business.address}`, 15, yPos + 25);
+            if (data.business.website) doc.text(`Web: ${data.business.website}`, 15, yPos + 30);
+
+            // Client details
+            doc.setFontSize(8);
+            doc.setFont(undefined, 'bold');
+            doc.text('TO:', 120, yPos);
+            
+            doc.setFont(undefined, 'normal');
+            doc.setFontSize(10);
+            doc.setFont(undefined, 'bold');
+            doc.text(data.client.name, 120, yPos + 5);
+            
+            doc.setFont(undefined, 'normal');
+            doc.setFontSize(9);
+            if (data.client.phone) doc.text(`Phone: ${data.client.phone}`, 120, yPos + 10);
+            if (data.client.email) doc.text(`Email: ${data.client.email}`, 120, yPos + 15);
+            doc.text(`Address: ${data.client.address}`, 120, yPos + 20);
+            doc.text(`Property Type: ${data.client.propertyType}`, 120, yPos + 25);
+
+            yPos = 100;
+
+            // Services table header
+            doc.setFillColor(30, 60, 114);
+            doc.rect(15, yPos, 180, 10, 'F');
+
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(9);
+            doc.setFont(undefined, 'bold');
+            doc.text('DESCRIPTION', 17, yPos + 6.5);
+            doc.text('QTY', 120, yPos + 6.5);
+            doc.text('UNIT', 135, yPos + 6.5);
+            doc.text('RATE', 155, yPos + 6.5);
+            doc.text('AMOUNT', 188, yPos + 6.5, { align: 'right' });
+
+            yPos += 15;
+
+            // Services
+            doc.setTextColor(0, 0, 0);
+            doc.setFont(undefined, 'normal');
+            
+            let subtotal = 0;
+            data.services.forEach((service, index) => {
+                const lineTotal = service.quantity * service.price;
+                subtotal += lineTotal;
+
+                // Alternating row colors
+                if (index % 2 === 0) {
+                    doc.setFillColor(248, 249, 250);
+                    doc.rect(15, yPos - 5, 180, 8, 'F');
+                }
+
+                doc.setFontSize(9);
+                const descLines = doc.splitTextToSize(service.description, 95);
+                doc.text(descLines, 17, yPos);
+                doc.text(service.quantity.toString(), 120, yPos);
+                doc.text(service.unit, 135, yPos);
+                doc.text(`$${service.price.toFixed(2)}`, 155, yPos);
+                doc.text(`$${lineTotal.toFixed(2)}`, 188, yPos, { align: 'right' });
+
+                yPos += Math.max(8, descLines.length * 5);
+
+                // Add new page if needed
+                if (yPos > 240) {
+                    doc.addPage();
+                    
+                    // Add watermark to new page
+                    if (logoDataUrl) {
+                        try {
+                            const pageWidth = doc.internal.pageSize.getWidth();
+                            const pageHeight = doc.internal.pageSize.getHeight();
+                            const watermarkSize = 120;
+                            const watermarkX = (pageWidth - watermarkSize) / 2;
+                            const watermarkY = (pageHeight - watermarkSize) / 2;
+                            
+                            doc.saveGraphicsState();
+                            doc.setGState(new doc.GState({ opacity: 0.08 }));
+                            doc.addImage(logoDataUrl, 'PNG', watermarkX, watermarkY, watermarkSize, watermarkSize);
+                            doc.restoreGraphicsState();
+                        } catch (e) {
+                            console.error('Error adding watermark to new page:', e);
+                        }
+                    }
+                    
+                    yPos = 20;
+                }
+            });
+
+            // Totals section
+            yPos += 10;
+            
+            const discountAmount = subtotal * (data.financials.discountPercent / 100);
+            const afterDiscount = subtotal - discountAmount;
+            const taxAmount = afterDiscount * (data.financials.taxRate / 100);
+            const total = afterDiscount + taxAmount;
+
+            // Subtotal
+            doc.setFontSize(10);
+            doc.setFont(undefined, 'normal');
+            doc.text('Subtotal:', 145, yPos);
+            doc.text(`$${subtotal.toFixed(2)}`, 188, yPos, { align: 'right' });
+
+            // Discount
+            if (data.financials.discountPercent > 0) {
+                yPos += 7;
+                doc.setTextColor(56, 161, 105);
+                doc.text(`Discount (${data.financials.discountPercent}%):`, 145, yPos);
+                doc.text(`-$${discountAmount.toFixed(2)}`, 188, yPos, { align: 'right' });
+                doc.setTextColor(0, 0, 0);
+            }
+
+            // Tax
+            yPos += 7;
+            doc.text(`Tax (${data.financials.taxRate}% GST):`, 145, yPos);
+            doc.text(`$${taxAmount.toFixed(2)}`, 188, yPos, { align: 'right' });
+
+            // Total
+            yPos += 10;
+            doc.setFillColor(30, 60, 114);
+            doc.rect(140, yPos - 5, 55, 10, 'F');
+            
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(12);
+            doc.setFont(undefined, 'bold');
+            doc.text('TOTAL:', 148, yPos + 2);
+            doc.text(`$${total.toFixed(2)}`, 188, yPos + 2, { align: 'right' });
+
+            // Reset text color
+            doc.setTextColor(0, 0, 0);
+            yPos += 15;
+
+            // Notes
+            if (data.notes) {
+                yPos += 5;
+                doc.setFontSize(10);
+                doc.setFont(undefined, 'bold');
+                doc.text('Notes & Terms:', 15, yPos);
+                
+                doc.setFont(undefined, 'normal');
+                doc.setFontSize(9);
+                const noteLines = doc.splitTextToSize(data.notes, 180);
+                doc.text(noteLines, 15, yPos + 6);
+                yPos += noteLines.length * 5 + 6;
+            }
+
+            // Payment terms
+            if (data.paymentTerms) {
+                yPos += 5;
+                doc.setFontSize(10);
+                doc.setFont(undefined, 'bold');
+                doc.text('Payment Terms:', 15, yPos);
+                
+                doc.setFont(undefined, 'normal');
+                doc.setFontSize(9);
+                const paymentLines = doc.splitTextToSize(data.paymentTerms, 180);
+                doc.text(paymentLines, 15, yPos + 6);
+                yPos += paymentLines.length * 5 + 6;
+            }
+
+            // Bank details
+            if (data.bankDetails) {
+                yPos += 5;
+                
+                // Check if we need a new page
+                if (yPos > 250) {
+                    doc.addPage();
+                    
+                    // Add watermark to new page
+                    if (logoDataUrl) {
+                        try {
+                            const pageWidth = doc.internal.pageSize.getWidth();
+                            const pageHeight = doc.internal.pageSize.getHeight();
+                            const watermarkSize = 120;
+                            const watermarkX = (pageWidth - watermarkSize) / 2;
+                            const watermarkY = (pageHeight - watermarkSize) / 2;
+                            
+                            doc.saveGraphicsState();
+                            doc.setGState(new doc.GState({ opacity: 0.08 }));
+                            doc.addImage(logoDataUrl, 'PNG', watermarkX, watermarkY, watermarkSize, watermarkSize);
+                            doc.restoreGraphicsState();
+                        } catch (e) {
+                            console.error('Error adding watermark to new page:', e);
+                        }
+                    }
+                    
+                    yPos = 20;
+                }
+                
+                doc.setFontSize(10);
+                doc.setFont(undefined, 'bold');
+                doc.text('Bank Details for Payment:', 15, yPos);
+                
+                doc.setFont(undefined, 'normal');
+                doc.setFontSize(9);
+                const bankLines = doc.splitTextToSize(data.bankDetails, 180);
+                doc.text(bankLines, 15, yPos + 6);
+            }
+
+            // Footer
+            doc.setFontSize(8);
+            doc.setFont(undefined, 'italic');
+            doc.setTextColor(100, 100, 100);
+            doc.text('Thank you for your business!', 105, 285, { align: 'center' });
+
+            // Save PDF
+            const fileName = `Quote_${data.client.name.replace(/\s+/g, '_')}_${data.quote.number}.pdf`;
+            doc.save(fileName);
+
+            // Show success message
+            const successMsg = document.getElementById('successMessage');
+            successMsg.classList.add('show');
+            setTimeout(() => {
+                successMsg.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initial calculation
+        calculateTotals();
+    </script>
+</body>
+</html>
